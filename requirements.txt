@@ -1,0 +1,21 @@
+# Core (always required)
+psutil>=5.9.0
+
+# AI Inference (install what you need for your tier)
+# LOW-END (CPU, 4-8GB RAM):
+#   pip install transformers torch --index-url https://download.pytorch.org/whl/cpu
+# MID-TIER (16GB RAM):
+#   pip install transformers torch accelerate
+# HIGH-END (GPU):
+#   pip install transformers torch accelerate bitsandbytes
+# CLUSTER:
+#   pip install transformers torch accelerate bitsandbytes deepspeed
+
+# Optional: Vector memory (better search)
+# pip install sentence-transformers faiss-cpu
+
+# Optional: Network discovery
+# pip install zeroconf
+
+# Optional: Rich terminal
+# pip install rich
