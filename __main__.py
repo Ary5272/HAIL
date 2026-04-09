@@ -106,7 +106,9 @@ from hail.core.node import Node
 from hail.core.live_log import LiveLog
 
 
-def setup_logging(level: str = "INFO"):
+def setup_logging(level: str = "INFO", quiet: bool = False):
+    if quiet:
+        level = "WARNING"
     logging.basicConfig(
         level=getattr(logging, level.upper(), logging.INFO),
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -117,14 +119,42 @@ def setup_logging(level: str = "INFO"):
     logging.getLogger("urllib3").setLevel(logging.WARNING)
 
 
+# Commands that run instantly and exit (no need for full node boot logging)
+QUICK_COMMANDS = {
+    "calc", "timer", "note", "todo", "random", "rand", "tree", "size",
+    "duplicates", "dupes", "rename", "diff", "zip", "unzip", "search",
+    "hash", "diagnose", "processes", "procs", "ps", "kill", "disk",
+    "startup", "env", "path", "ping", "ip", "website", "check",
+    "download", "dl", "format", "fmt", "imports", "packages", "pkgs",
+    "pyenv", "project", "convert", "encode", "decode", "json", "csv",
+    "compare", "cmp", "count", "wc", "date", "extract", "battery", "bat",
+    "lorem", "color", "cheat", "benchmark", "bench", "speedtest", "wifi",
+    "clipboard", "clip", "age", "string", "str", "watch", "serve",
+    "ports", "organize", "analyze", "clean", "find", "open", "explain",
+    "fix", "run", "history", "replay", "skills", "strategies",
+}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
         prog="hail",
-        description="HAIL -- AI that does things on your computer",
+        description="HAIL -- A powerful CLI with 60+ commands",
+        epilog=(
+            "Quick commands: calc, timer, note, todo, random, convert, date, color, lorem, string, cheat, clipboard\n"
+            "File tools:     clean, tree, size, duplicates, rename, diff, zip, unzip, search, hash\n"
+            "System:         analyze, diagnose, processes, kill, disk, startup, env, path, benchmark, battery\n"
+            "Network:        ping, ip, website, download, speedtest, wifi, serve, ports\n"
+            "Dev tools:      fix, format, imports, packages, pyenv, json, csv, encode, decode, compare, count, extract, project\n"
+            "Build:          build, code, run, explain, goal, pipeline, evolve\n"
+            "History:        history, replay, skills, strategies\n"
+            "Other:          open, find, demo, watch, age\n"
+            "\nRun 'hail' with no arguments for interactive mode."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "command", nargs="?", default=None,
-        help="Command: build, code, run, fix, explain, clean, open, analyze, find, demo",
+        help="Command to run (see list above)",
     )
     parser.add_argument(
         "args", nargs="*", default=[],
@@ -161,11 +191,15 @@ async def main():
     if args.network:
         config.network.enabled = True
 
-    setup_logging(config.log_level)
+    # Auto-quiet for direct commands (no startup noise)
+    is_quick = args.command and args.command.lower() in QUICK_COMMANDS
+    is_quiet = args.quiet or is_quick
+
+    setup_logging(config.log_level, quiet=is_quiet)
 
     # Init live logger
     log = LiveLog.init(color=True)
-    if args.quiet:
+    if is_quiet:
         log.mute()
 
     # Create and start node

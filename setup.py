@@ -2,8 +2,8 @@ from setuptools import setup, find_packages
 
 setup(
     name="hail",
-    version="0.1.0",
-    description="Hardware-Adaptive Intelligence Layer",
+    version="1.0.0",
+    description="HAIL - A powerful CLI tool with 60+ commands. AI that does things on your computer.",
     long_description=open("README.md").read() if __import__("os").path.exists("README.md") else "",
     long_description_content_type="text/markdown",
     packages=find_packages(),
