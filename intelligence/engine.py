@@ -145,7 +145,15 @@ class IntelligenceEngine:
         if profile.gpu_available:
             load_kwargs["device_map"] = "auto"
         else:
-            load_kwargs["device_map"] = "cpu"
+            # CPU-only: don't use device_map (requires accelerate)
+            # Just let it load to CPU naturally
+            try:
+                import accelerate  # noqa: F401
+                load_kwargs["device_map"] = "cpu"
+            except ImportError:
+                # No accelerate -- skip device_map entirely, model loads to CPU by default
+                pass
+
             if quant in ("4bit", "8bit"):
                 # bitsandbytes requires GPU for quantized loading
                 # Fall back to fp32 on CPU
